@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Taller: Herramientas Google de IA para Periodismo</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap');
+
+  :root {
+    --gemini:   #1A73E8;
+    --notebook: #0D652D;
+    --pinpoint: #7B2FBE;
+    --chatbot:  #C5221F;
+    --audio:    #E37400;
+    --bg:       #F8F9FA;
+    --surface:  #FFFFFF;
+    --border:   #E8EAED;
+    --text:     #202124;
+    --muted:    #5F6368;
+    --radius:   10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: var(--gemini);
+    color: #fff;
+    padding: 28px 32px 24px;
+  }
+  .header-eyebrow {
+    font-size: 11px;
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+    opacity: .75;
+    margin-bottom: 8px;
+    font-family: 'DM Mono', monospace;
+  }
+  .header h1 { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+  .header p  { font-size: 14px; opacity: .9; }
+  .header-dataset {
+    display: inline-block;
+    background: rgba(255,255,255,.15);
+    border-radius: 6px;
+    padding: 5px 14px;
+    font-size: 12px;
+    margin-top: 14px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* ── MAIN WRAPPER ── */
+  .main { max-width: 820px; margin: 0 auto; padding: 24px 16px 60px; }
+
+  /* ── OVERVIEW GRID ── */
+  .overview {
+    background: #E8F0FE;
+    border: 1px solid #AECBFA;
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    margin-bottom: 20px;
+  }
+  .overview-title { font-weight: 700; font-size: 13px; color: var(--gemini); margin-bottom: 12px; }
+  .overview-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 10px;
+  }
+  .overview-card {
+    background: #fff;
+    border-radius: 8px;
+    padding: 10px 14px;
+    border-left: 3px solid var(--c, #ccc);
+  }
+  .overview-card-title { font-weight: 700; font-size: 13px; color: var(--c, #333); }
+  .overview-card-desc  { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .overview-card-time  { font-size: 11px; color: #9AA0A6; margin-top: 4px; font-family: 'DM Mono', monospace; }
+
+  /* ── BLOQUE ACCORDION ── */
+  .bloque { margin-bottom: 6px; }
+
+  .bloque-toggle {
+    width: 100%;
+    text-align: left;
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: var(--surface);
+    transition: border-color .2s, background .2s, box-shadow .2s;
+  }
+  .bloque-toggle:hover { border-color: var(--c); }
+  .bloque-toggle.open  {
+    background: var(--c);
+    border-color: var(--c);
+    color: #fff;
+    border-radius: var(--radius) var(--radius) 0 0;
+    box-shadow: 0 4px 14px color-mix(in srgb, var(--c) 35%, transparent);
+  }
+  .bloque-icono { font-size: 22px; flex-shrink: 0; }
+  .bloque-info  { flex: 1; }
+  .bloque-nombre { font-weight: 700; font-size: 15px; }
+  .bloque-desc   { font-size: 12px; opacity: .75; margin-top: 2px; }
+  .bloque-arrow  { font-size: 14px; flex-shrink: 0; opacity: .7; }
+
+  /* ── BLOQUE BODY ── */
+  .bloque-body {
+    border: 2px solid var(--c);
+    border-top: none;
+    border-radius: 0 0 var(--radius) var(--radius);
+    background: var(--surface);
+    padding: 20px;
+    display: none;
+  }
+  .bloque-body.open { display: block; animation: fadeIn .2s ease; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── TEORÍA ── */
+  .teoria-box {
+    background: color-mix(in srgb, var(--c) 8%, white);
+    border: 1px solid color-mix(in srgb, var(--c) 25%, white);
+    border-left: 4px solid var(--c);
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 20px;
+  }
+  .teoria-title { font-weight: 700; font-size: 12px; color: var(--c); margin-bottom: 8px; letter-spacing: .5px; }
+  .teoria-box ul { padding-left: 18px; }
+  .teoria-box li { font-size: 13px; color: #333; margin-bottom: 5px; }
+
+  /* ── TABS ── */
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+  .tab-btn {
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: none;
+    cursor: pointer;
+    font-size: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    background: #F1F3F4;
+    color: #444;
+    transition: all .15s;
+  }
+  .tab-btn.active { background: var(--c); color: #fff; font-weight: 700; }
+
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; animation: fadeIn .2s ease; }
+
+  /* ── EJERCICIO CARD ── */
+  .ejercicio {
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--c);
+    border-radius: var(--radius);
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+  .ej-header {
+    padding: 14px 18px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    user-select: none;
+  }
+  .ej-header:hover { background: #f8f9fa; }
+  .ej-meta { display: flex; align-items: center; gap: 7px; margin-bottom: 5px; flex-wrap: wrap; }
+  .ej-num  { font-weight: 800; font-size: 12px; font-family: 'DM Mono', monospace; color: var(--c); }
+  .ej-title { font-weight: 700; font-size: 15px; color: var(--text); }
+  .ej-objetivo { font-size: 13px; color: var(--muted); margin-top: 3px; }
+  .ej-arrow { font-size: 14px; color: var(--c); flex-shrink: 0; padding-top: 2px; }
+
+  .ej-body { padding: 0 18px 18px; display: none; }
+  .ej-body.open { display: block; }
+
+  /* ── BADGES ── */
+  .badge {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: .3px;
+    white-space: nowrap;
+    background: color-mix(in srgb, var(--bc) 15%, white);
+    color: var(--bc);
+    border: 1px solid color-mix(in srgb, var(--bc) 30%, white);
+  }
+
+  /* ── CONTEXTO ── */
+  .contexto {
+    background: #FFF8E1;
+    border: 1px solid #FDD835;
+    border-radius: 7px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    font-size: 13px;
+    color: #333;
+    line-height: 1.6;
+  }
+  .contexto strong { color: #E37400; }
+
+  /* ── PROMPT BOX ── */
+  .prompt-wrap { margin-bottom: 14px; }
+  .prompt-label { margin-bottom: 6px; }
+  .prompt-box {
+    background: #F8F9FA;
+    border: 1.5px solid color-mix(in srgb, var(--c) 20%, white);
+    border-left: 4px solid var(--c);
+    border-radius: 8px;
+    padding: 12px 44px 12px 14px;
+    font-size: 12.5px;
+    font-family: 'DM Mono', monospace;
+    color: #333;
+    white-space: pre-wrap;
+    line-height: 1.7;
+    position: relative;
+  }
+  .copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    border: 1px solid color-mix(in srgb, var(--c) 40%, white);
+    background: #fff;
+    color: var(--c);
+    border-radius: 5px;
+    padding: 3px 10px;
+    font-size: 11px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all .2s;
+    white-space: nowrap;
+  }
+  .copy-btn:hover, .copy-btn.copied {
+    background: var(--c);
+    color: #fff;
+    border-color: var(--c);
+  }
+
+  /* ── INSTRUCCIONES ── */
+  .instrucciones-title { font-weight: 600; font-size: 13px; color: var(--text); margin-bottom: 8px; }
+  .instrucciones ol { padding-left: 20px; }
+  .instrucciones li { font-size: 13px; color: #444; margin-bottom: 6px; line-height: 1.6; }
+
+  /* ── PREGUNTAS PRACTICA ── */
+  .preguntas-title { font-weight: 600; font-size: 13px; margin-bottom: 7px; margin-top: 12px; }
+  .pregunta-item {
+    background: #F8F9FA;
+    border-left: 3px solid color-mix(in srgb, var(--c) 40%, white);
+    border-radius: 6px;
+    padding: 7px 12px;
+    margin-bottom: 5px;
+    font-size: 13px;
+    color: #333;
+    font-style: italic;
+  }
+
+  /* ── TÉRMINOS ── */
+  .terminos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+
+  /* ── REFLEXIÓN ── */
+  .reflexion {
+    background: color-mix(in srgb, var(--c) 8%, white);
+    border: 1px solid color-mix(in srgb, var(--c) 25%, white);
+    border-radius: 7px;
+    padding: 10px 14px;
+    font-size: 13px;
+    margin-top: 14px;
+  }
+  .reflexion strong { color: var(--c); }
+
+  /* ── CHATBOT TAREA ── */
+  .tarea-aviso {
+    background: #FFF8E1;
+    border: 1px solid #FDD835;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 14px;
+  }
+  .tarea-aviso-title { font-weight: 700; font-size: 13px; color: #E37400; }
+  .tarea-aviso-sub   { font-size: 13px; color: #333; margin-top: 3px; }
+
+  .do-dont-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .do-col, .dont-col { }
+  .do-title   { font-weight: 700; font-size: 12px; color: #0D652D; margin-bottom: 6px; }
+  .dont-title { font-weight: 700; font-size: 12px; color: #C5221F; margin-bottom: 6px; }
+  .do-item, .dont-item {
+    font-size: 12px;
+    color: #444;
+    padding: 5px 8px;
+    border-radius: 5px;
+    margin-bottom: 4px;
+    line-height: 1.5;
+  }
+  .do-item   { background: #E6F4EA; border-left: 2px solid #0D652D55; }
+  .dont-item { background: #FCE8E6; border-left: 2px solid #C5221F55; }
+
+  .base-doc-item { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
+  .base-doc-text { font-size: 13px; color: #333; padding-top: 1px; }
+
+  .prueba-section { margin-bottom: 14px; }
+  .prueba-section-title { font-weight: 600; font-size: 12px; margin-bottom: 6px; }
+  .prueba-item {
+    font-size: 13px;
+    color: #333;
+    padding: 6px 10px;
+    border-radius: 6px;
+    margin-bottom: 5px;
+    font-style: italic;
+  }
+
+  .pasos-list { padding-left: 20px; }
+  .pasos-list li { font-size: 13px; color: #444; margin-bottom: 7px; }
+  .pasos-num { font-weight: 700; }
+
+  /* ── FLUJO AUDIOVISUAL ── */
+  .flujo-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    margin-bottom: 16px;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .flujo-table th {
+    background: color-mix(in srgb, var(--audio) 15%, white);
+    color: var(--audio);
+    font-weight: 700;
+    padding: 8px 12px;
+    text-align: left;
+    font-size: 11px;
+    letter-spacing: .5px;
+  }
+  .flujo-table td {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    color: #333;
+  }
+  .flujo-table tr:last-child td { border-bottom: none; }
+  .flujo-table tr:nth-child(even) td { background: #fafafa; }
+
+  /* ── FOOTER ── */
+  .footer { text-align: center; font-size: 12px; color: #9AA0A6; margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--border); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 600px) {
+    .header { padding: 20px 16px; }
+    .main { padding: 16px 12px 40px; }
+    .do-dont-grid { grid-template-columns: 1fr; }
+    .overview-grid { grid-template-columns: 1fr 1fr; }
+    .flujo-table { font-size: 11px; }
+    .flujo-table th, .flujo-table td { padding: 6px 8px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-eyebrow">Red de Capacitadores · Google News Initiative</div>
+  <h1>Taller: Herramientas Google de IA para Periodismo</h1>
+  <p>Gemini &middot; NotebookLM &middot; Pinpoint &middot; Producción Audiovisual</p>
+  <div class="header-dataset">📊 Dataset: Colegios en mal estado &mdash; 55,358 locales educativos &middot; Perú 2023</div>
+</div>
+
+<div class="main">
+
+  <!-- OVERVIEW -->
+  <div class="overview">
+    <div class="overview-title">🗓 Estructura del taller</div>
+    <div class="overview-grid">
+      <div class="overview-card" style="--c:#1A73E8">
+        <div class="overview-card-title">Gemini</div>
+        <div class="overview-card-desc">3 ejercicios · ángulos, redacción, transparencia</div>
+        <div class="overview-card-time">⏱ ~32 min</div>
+      </div>
+      <div class="overview-card" style="--c:#0D652D">
+        <div class="overview-card-title">NotebookLM</div>
+        <div class="overview-card-desc">3 ejercicios · cuaderno, multicapa, audio</div>
+        <div class="overview-card-time">⏱ ~45 min</div>
+      </div>
+      <div class="overview-card" style="--c:#7B2FBE">
+        <div class="overview-card-title">Pinpoint</div>
+        <div class="overview-card-desc">3 ejercicios · OCR, transcripción, cruce docs</div>
+        <div class="overview-card-time">⏱ ~55 min</div>
+      </div>
+      <div class="overview-card" style="--c:#C5221F">
+        <div class="overview-card-title">EscuelaBot</div>
+        <div class="overview-card-desc">Tarea chatbot · Google AI Studio</div>
+        <div class="overview-card-time">⏱ ~30 min</div>
+      </div>
+      <div class="overview-card" style="--c:#E37400">
+        <div class="overview-card-title">Audiovisual IA</div>
+        <div class="overview-card-desc">6 ejercicios · Deep Research → Guion → Imágenes → Video → Música</div>
+        <div class="overview-card-time">⏱ ~80 min</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════
+       BLOQUE 1 · GEMINI
+  ════════════════════════════════ -->
+  <div class="bloque" style="--c:#1A73E8">
+    <button class="bloque-toggle" onclick="toggleBloque(this)" style="--c:#1A73E8">
+      <span class="bloque-icono">✦</span>
+      <div class="bloque-info">
+        <div class="bloque-nombre">Gemini para Noticias</div>
+        <div class="bloque-desc">Asistente de IA para ideación, redacción y análisis periodístico en tiempo real.</div>
+      </div>
+      <span class="bloque-arrow">▼</span>
+    </button>
+    <div class="bloque-body" style="--c:#1A73E8">
+      <div class="teoria-box" style="--c:#1A73E8">
+        <div class="teoria-title">📚 CONCEPTOS CLAVE</div>
+        <ul>
+          <li>Gemini es el asistente de IA de Google disponible en <strong>gemini.google.com</strong>.</li>
+          <li>Un prompt tiene 5 ingredientes: <strong>Persona/Rol · Tarea · Audiencia · Contexto/Restricciones · Formato</strong>.</li>
+          <li>Prompts bien estructurados con contexto claro producen resultados más precisos.</li>
+          <li>Siempre verifica las respuestas con la función de fact-checking integrada.</li>
+        </ul>
+      </div>
+
+      <div style="font-weight:700;font-size:14px;margin-bottom:12px;">🛠 Ejercicios prácticos — dataset: Colegios en mal estado Perú 2023</div>
+
+      <!-- EJ 1 -->
+      <div class="ejercicio" style="--c:#1A73E8">
+        <div class="ej-header" onclick="toggleEj(this)">
+          <div>
+            <div class="ej-meta">
+              <span class="ej-num">EJ 01</span>
+              <span class="badge" style="--bc:#0D652D">Básico</span>
+              <span class="badge" style="--bc:#5f6368">⏱ 10 min</span>
+            </div>
+            <div class="ej-title">Del dato a la noticia: ángulos periodísticos</div>
+            <div class="ej-objetivo">Aprender a usar Gemini para encontrar ángulos noticiosos a partir de datos crudos.</div>
+          </div>
+          <span class="ej-arrow">▼</span>
+        </div>
+        <div class="ej-body">
+          <div class="contexto"><strong>📊 Contexto del dataset:</strong> 55,358 colegios en mal estado en Perú al 2023. La brecha total estimada supera los S/ 174,600 millones. Cajamarca lidera con 6,386 locales afectados. 29,051 requieren sustitución total. El grupo de prioridad más grande es "Rural" (21,757 locales).</div>
+
+          <div class="prompt-wrap">
+            <div class="prompt-label"><span class="badge" style="--bc:#9AA0A6">PROMPT BASE (para comparar)</span></div>
+            <div class="prompt-box" style="--c:#9AA0A6">Actúa como editor de investigaciones de un diario nacional peruano especializado en datos.
+
+Tengo la siguiente información de un dataset oficial del MINEDU:
+- 55,358 colegios en mal estado al 26 de diciembre de 2023
+- Brecha total estimada: más de S/ 174,600 millones
+- Región con más colegios afectados: Cajamarca (6,386 locales)
+- 29,051 requieren sustitución total (demolición y reconstrucción completa)
+- 21,757 están en zonas rurales
+
+Dame 5 ángulos periodísticos para una nota de impacto, ordenados del más urgente al más estructural. Para cada uno indica: titular propuesto, público objetivo y qué datos adicionales necesitaría.<button class="copy-btn" onclick="copyPrompt(this)">Copiar</button></div>
+          </div>
+
+          <div class="prompt-wrap">
+            <div class="prompt-label"><span class="badge" style="--bc:#1A73E8">✦ PROMPT OPTIMIZADO (usa este)</span></div>
+            <div class="prompt-box" style="--c:#1A73E8">Actúa como editor de investigaciones de un diario nacional peruano especializado en periodismo de datos con 15 años de experiencia.
+
+Con estos datos del MINEDU al 26 dic 2023:
+- 55,358 colegios en mal estado
+- Brecha: S/ 174,600 millones
+- Cajamarca: 6,386 locales (el más crítico)
+- 29,051 requieren demolición total
+- 21,757 son rurales
+
+Genera 5 ángulos periodísticos para audiencia adulta lectora de diario digital. Para cada uno: (1) titular de impacto, (2) por qué es noticia ahora, (3) qué datos faltan para publicar, (4) qué fuente oficial consultar. Formato: lista numerada, lenguaje directo, sin tecnicismos.<button class="copy-btn" onclick="copyPrompt(this)">Copiar</button></div>
+          </div>
+
+          <div class="reflexion" style="--c:#1A73E8"><strong>💡 Reflexión grupal:</strong> ¿Qué diferencia notaste entre el prompt básico y el mejorado? ¿Cómo cambió la respuesta al agregar "por qué es noticia ahora"?</div>
+        </div>
+      </div>
+
+      <!-- EJ 2 -->
+      <div class="ejercicio" style="--c:#1A73E8">
+        <div class="ej-header" onclick="toggleEj(this)">
+          <div>
+            <div class="ej-meta">
+              <span class="ej-num">EJ 02</span>
+              <span class="badge" style="--bc:#E37400">Intermedio</span>
+              <span class="badge" style="--bc:#5f6368">⏱ 12 min</span>
+            </div>
+            <div class="ej-title">Redacción asistida: del análisis al párrafo</div>
+            <div class="ej-objetivo">Usar Gemini para transformar hallazgos de datos en texto periodístico verificable.</div>
+          </div>
+          <span class="ej-arrow">▼</span>
+        </div>
+        <div class="ej-body">
+          <div class="contexto"><strong>📊 Contexto del dataset:</strong> Los 5 distritos con mayor brecha por alumno, considerando que Cajamarca tiene el promedio de pobreza de 50%+. Locales en zona VRAEM y Frontera suman 8,826.</div>
+
+          <div class="prompt-wrap">
+            <div class="prompt-label"><span class="badge" style="--bc:#9AA0A6">PROMPT BASE (para comparar)</span></div>
+            <div class="prompt-box" style="--c:#9AA0A6">Escribe un párrafo de apertura para una nota sobre colegios en mal estado en Perú usando estos datos: 55,358 locales, S/ 174,600 millones de brecha, Cajamarca lidera.<button class="copy-btn" onclick="copyPrompt(this)">Copiar</button></div>
+          </div>
+
+          <div class="prompt-wrap">
+            <div class="prompt-label"><span class="badge" style="--bc:#1A73E8">✦ PROMPT OPTIMIZADO (usa este)</span></div>
+            <div class="prompt-box" style="--c:#1A73E8">Eres redactor de datos para El Comercio. Escribe el párrafo de apertura (lead) de una nota sobre infraestructura educativa en crisis.
+
+Datos verificados:
+- 55,358 colegios en riesgo estructural según MINEDU (dic 2023)
+- Brecha: S/ 174,600 millones para intervenir todos
+- Cajamarca: 6,386 locales (11.5% del total nacional)
+- 29,051 necesitan demolición completa
+- 8,826 están en zonas VRAEM, Huallaga o Frontera
+
+Requisitos del párrafo: máximo 4 oraciones, un dato ancla impactante en la primera línea, contexto en la segunda, consecuencia para los estudiantes en la tercera, fuente en la cuarta. No uses adjetivos vagos como "alarmante" o "preocupante". Solo hechos.<button class="copy-btn" onclick="copyPrompt(this)">Copiar</button></div>
+          </div>
+
+          <div class="reflexion" style="--c:#1A73E8"><strong>💡 Reflexión grupal:</strong> ¿El texto generado podría publicarse directamente? ¿Qué verificarías antes? Discute con tu compañero.</div>
+        </div>
+      </div>
+
+      <!-- EJ 3 -->
+      <div class="ejercicio" style="--c:#1A73E8">
+        <div class="ej-header" onclick="toggleEj(this)">
+          <div>
+            <div class="ej-meta">
+              <span class="ej-num">EJ 03</span>
+              <span class="badge" style="--bc:#C5221F">Avanzado</span>
+              <span class="badge" style="--bc:#5f6368">⏱ 10 min</span>
+            </div>
+            <div class="ej-title">Preguntas de acceso a información (Ley 27806)</div>
+            <div class="ej-objetivo">Generar solicitudes de información pública a partir de vacíos detectados en los datos.</div>
+          </div>
+          <span class="ej-arrow">▼</span>
+        </div>
+        <div class="ej-body">
+          <div class="contexto"><strong>📊 Contexto del dataset:</strong> La columna 'Unidad ejecutora' tiene muchos campos vacíos. 'Estado SFL del predio' muestra colegios 'No saneado'. Hay 'Orden de Prioridad Nacional' pero sin datos de presupuesto ejecutado.</div>
+
+          <div class="prompt-wrap">
+            <div class="prompt-label"><span class="badge" style="--bc:#1A73E8">✦ PROMPT DEL EJERCICIO</span></div>
+            <div class="prompt-box" style="--c:#1A73E8">Actúa como periodista de datos peruano que domina la Ley de Transparencia 27806.
+
+A partir de este dataset de colegios en mal estado del MINEDU, identifiqué estas brechas de información:
+1. La columna "Unidad ejecutora" tiene campos vacíos en miles de registros
+2. No hay datos de cuánto presupuesto se ha ejecutado para estas intervenciones
+3. Hay 29,051 colegios con "Sustitución Total" pero no sé cuántos tienen expediente técnico listo
+4. Los predios "No saneados" no pueden intervenirse legalmente — hay muchos pero no sé cuántos
+
+Redacta 3 solicitudes de información vía Ley 27806 dirigidas al MINEDU, bien estructuradas, con plazo de respuesta y fundamento legal. Cada solicitud debe pedir datos específicos, no generales.<button class="copy-btn" onclick="copyPrompt(this)">Copiar</button></div>
+          </div>
+
+          <div class="reflexion" style="--c:#1A73E8"><strong>💡 Reflexión grupal:</strong> ¿Cómo conectas los vacíos del dataset con las preguntas de transparencia? Esta es la clave del periodismo de datos.</div>
+        </div>
+      </div>
+
+    </div><!-- /bloque-body gemini -->
+  </div><!-- /bloque gemini -->
+
+
+  <!-- ════════════════════════════════
+       BLOQUE 2 · NOTEBOOKLM
+  ════════════════════════════════ -->
+  <div class="bloque" style="--c:#0D652D">
+    <button class="bloque-toggle" onclick="toggleBloque(this)" style="--c:#0D652D">
+      <span class="bloque-icono">◈</span>
+      <div class="bloque-info">
+        <div class="bloque-nombre">NotebookLM para Medios</div>
+        <div class="bloque-desc">Herramienta de investigación que responde solo desde tus propias fuentes verificadas.</div>
+      </div>
+      <span class="bloque-arrow">▼</span>
+    </button>
+    <div class="bloque-body" style="--c:#0D652D">
+      <div class="teoria-box" style="--c:#0D652D">
+        <div class="teoria-title">📚 CONCEPTOS CLAVE</div>
+        <ul>
+          <li>NotebookLM responde <strong>SOLO</strong> desde los documentos que tú subes — no inventa ni mezcla con datos externos.</li>
+          <li>Acepta: PDFs, Google Docs, Sheets, Slides, URLs, YouTube, audio. Límite: 500k palabras o 200MB por archivo, 50 archivos por cuaderno.</li>
+          <li>Cada respuesta tiene cita en pie de página que lleva al documento original.</li>
+          <li>Puede generar: resumen en audio (podcast), mapa mental, guías de estudio, preguntas sugeridas.</li>
+          <li>Los datos personales NO se usan para entrenar el modelo.</li>
+        </ul>
+      </div>
+
+      <div style="font-weight:700;font-size:14px;margin-bottom:12px;">🛠 Ejercicios prácticos — dataset: Colegios en mal estado Perú 2023</div>
+
+      <!-- EJ 4 -->
+      <div class="ejercicio" style="--c:#0D652D">
+        <div class="ej-header" onclick="toggleEj(this)">
+          <div>
+            <div class="ej-meta">
+              <span class="ej-num">EJ 04</span>
+              <span class="badge" style="--bc:#0D652D">Básico</span>
+              <span class="badge" style="--bc:#5f6368">⏱ 15 min</span>
+            </div>
+            <div class="ej-title">Armando el cuaderno del dataset</div>
+            <div class="ej-objetivo">Aprender a cargar fuentes y hacer preguntas precisas al cuaderno.</div>
+          </div>
+          <span class="ej-arrow">▼</span>
+        </div>
+        <div class="ej-body">
+          <div class="instrucciones">
+            <div class="instrucciones-title">📋 Instrucciones paso a paso:</div>
+            <ol>
+              <li>Sube el archivo Excel "Colegios en mal estado" a NotebookLM (como fuente).</li>
+              <li>Sube también cualquier nota de prensa del MINEDU sobre infraestructura educativa que encuentres.</li>
+              <li>Pídele al cuaderno: "Resume las 3 principales conclusiones de este dataset para un lector no especialista."</li>
+              <li>Luego pregunta: "¿Qué regiones tienen la mayor brecha financiera estimada?"</li>
+              <li>Observa cómo NotebookLM cita exactamente qué parte del archivo usó.</li>
+            </ol>
+          </div>
+          <div class="preguntas-title">💬 Preguntas para practicar:</div>
+          <div class="pregunta-item">"¿Cuántos colegios requieren sustitución total y en qué regiones se concentran?"</div>
+          <div class="pregunta-item">"¿Qué significa 'Ratio de Riesgo' según el documento? ¿Cuál es el valor más alto?"</div>
+          <div class="pregunta-item">"¿Hay colegios en zonas de amenaza sísmica alta que además sean rurales? Dame ejemplos."</div>
+          <div class="pregunta-item">"¿Qué es el 'Grupo de Prioridad' y cómo se categoriza según la fuente?"</div>
+          <div class="reflexion" style="--c:#0D652D"><strong>💡 Reflexión grupal:</strong> ¿Qué pasa si le preguntas sobre algo que no está en el dataset? (Por ejemplo: "¿Cuánto presupuesto ejecutó el MINEDU en 2023?") Pruébalo.</div>
+        </div>
+      </div>
+
+      <!-- EJ 5 -->
+      <div class="ejercicio" style="--c:#0D652D">
+        <div class="ej-header" onclick="toggleEj(this)">
+          <div>
+            <div class="ej-meta">
+              <span class="ej-num">EJ 05</span>
+              <span class="badge" style="--bc:#E37400">Intermedio</span>
+              <span class="badge" style="--bc:#5f6368">⏱ 20 min</span>
+            </div>
+            <div class="ej-title">El cuaderno de investigación multicapa</div>
+            <div class="ej-objetivo">Combinar múltiples fuentes para hacer preguntas cruzadas como en una investigación real.</div>
+          </div>
+          <span class="ej-arrow">▼</span>
+        </div>
+        <div class="ej-body">
+          <div class="instrucciones">
+            <div class="instrucciones-title">📋 Instrucciones paso a paso:</div>
+            <ol>
+              <li>Mantén el Excel del dataset en tu cuaderno.</li>
+              <li>Agrega como fuente la URL de un informe de la Defensoría del Pueblo sobre educación (búscala en defensoria.gob.pe).</li>
+              <li>Agrega una nota periodística publicada sobre infraestructura escolar en Cajamarca.</li>
+              <li>Pregunta: "¿Qué dicen mis fuentes sobre la situación en Cajamarca? ¿Coinciden los datos con los testimonios?"</li>
+              <li>Pídele que identifique contradicciones entre las fuentes.</li>
+            </ol>
+          </div>
+          <div class="preguntas-title">💬 Preguntas para practicar:</div>
+          <div class="pregunta-item">"¿Qué regiones aparecen mencionadas en todas mis fuentes como críticas?"</div>
+          <div class="pregunta-item">"¿Hay información sobre qué pasa con los alumnos de colegios en sustitución total?"</div>
+          <div class="pregunta-item">"Resume en un párrafo qué sabe mi cuaderno sobre colegios rurales en riesgo."</div>
+          <div class="reflexion" style="--c:#0D652D"><strong>💡 Reflexión grupal:</strong> ¿Cuál es la diferencia entre buscar en Google y buscar en NotebookLM? ¿En qué momento de una investigación usarías cada uno?</div>
+        </div>
+      </div>
+
+      <!-- EJ 6 -->
+      <div class="ejercicio" style="--c:#0D652D">
+        <div class="ej-header" onclick="toggleEj(this)">
+          <div>
+            <div class="ej-meta">
+              <span class="ej-num">EJ 06</span>
+              <span class="badge" style="--bc:#C5221F">Avanzado</span>
+              <span class="badge" style="--bc:#5f6368">⏱ 10 min</span>
+            </div>
+            <div class="ej-title">Audio Overview: el podcast del dataset</div>
+            <div class="ej-objetivo">Generar un resumen en audio de hallazgos para usar en briefings de redacción.</div>
+          </div>
+          <span class="ej-arrow">▼</span>
+        </div>
+        <div class="ej-body">
+          <div class="instrucciones">
+            <div class="instrucciones-title">📋 Instrucciones paso a paso:</div>
+            <ol>
+              <li>Con tu cuaderno cargado, haz clic en "Audio Overview".</li>
+              <li>Escucha los primeros 2 minutos y toma nota de los hallazgos que menciona.</li>
+              <li>Compara con lo que encontraste en los ejercicios anteriores.</li>
+              <li><strong>BONUS:</strong> Personaliza el Audio Overview con instrucciones específicas: "Enfócate en las zonas rurales y en la brecha financiera, para una audiencia de editores de medios regionales."</li>
+            </ol>
+          </div>
+          <div class="reflexion" style="--c:#0D652D"><strong>💡 Reflexión grupal:</strong> ¿Usarías este audio para algo concreto en tu redacción? ¿Para qué reunión o propósito?</div>
+        </div>
+      </div>
+    </div>
+  </div><!-- /bloque notebooklm -->
+
+
+  <!-- ════════════════════════════════
+       BLOQUE 3 · PINPOINT
+  ════════════════════════════════ -->
+  <div class="bloque" style="--c:#7B2FBE">
+    <button class="bloque-toggle" onclick="toggleBloque(this)" style="--c:#7B2FBE">
+      <span class="bloque-icono">◎</span>
+      <div class="bloque-info">
+        <div class="bloque-nombre">Pinpoint</div>
+        <div class="bloque-desc">Motor de búsqueda para colecciones masivas de documentos con OCR, transcripción y semántica profunda.</div>
+      </div>
+      <span class="bloque-arrow">▼</span>
+    </button>
+    <div class="bloque-body" style="--c:#7B2FBE">
+      <div class="teoria-box" style="--c:#7B2FBE">
+        <div class="teoria-title">📚 CONCEPTOS CLAVE</div>
+        <ul>
+          <li>Pinpoint puede indexar hasta <strong>200,000 documentos</strong> en múltiples formatos (PDF, imágenes, audio, video).</li>
+          <li>Usa visión artificial para leer texto en fotos, documentos escaneados y notas manuscritas.</li>
+          <li>Transcribe automáticamente audio y video, permitiendo buscar palabras clave en el minuto exacto.</li>
+          <li>La búsqueda semántica entiende sinónimos: busca "orquesta" y encuentra "filarmónica".</li>
+          <li>Disponible en <strong>journalists.google.com/pinpoint</strong> (requiere cuenta de Google aprobada).</li>
+        </ul>
+      </div>
+
+      <div style="font-weight:700;font-size:14px;margin-bottom:12px;">🛠 Ejercicios prácticos — dataset: Colegios en mal estado Perú 2023</div>
+
+      <!-- EJ 7 -->
+      <div class="ejercicio" style="--c:#7B2FBE">
+        <div class="ej-header" onclick="toggleEj(this)">
+          <div>
+            <div class="ej-meta">
+              <span class="ej-num">EJ 07</span>
+              <span class="badge" style="--bc:#0D652D">Básico</span>
+              <span class="badge" style="--bc:#5f6368">⏱ 15 min</span>
+            </div>
+            <div class="ej-title">Búsqueda en documentos escaneados del MINEDU</div>
+            <div class="ej-objetivo">Aprender a buscar patrones en colecciones documentales con OCR.</div>
+          </div>
+          <span class="ej-arrow">▼</span>
+        </div>
+        <div class="ej-body">
+          <div class="instrucciones">
+            <div class="instrucciones-title">📋 Instrucciones paso a paso:</div>
+            <ol>
+              <li>Descarga 5–10 resoluciones directivas del MINEDU sobre infraestructura escolar (PDFs escaneados) desde minedu.gob.pe.</li>
+              <li>Súbelos a Pinpoint como colección.</li>
+              <li>Busca el término "sustitución total" — Pinpoint lo encontrará incluso en documentos escaneados.</li>
+              <li>Busca "Cajamarca" y observa en qué contextos aparece.</li>
+              <li>Usa la función de preguntar: "¿Cuándo se aprobó el primer plan de intervención?"</li>
+            </ol>
+          </div>
+          <div class="preguntas-title">🔍 Términos para buscar:</div>
+          <div class="terminos">
+            <span class="badge" style="--bc:#7B2FBE">sustitución total</span>
+            <span class="badge" style="--bc:#7B2FBE">local educativo en riesgo</span>
+            <span class="badge" style="--bc:#7B2FBE">brecha de infraestructura</span>
+            <span class="badge" style="--bc:#7B2FBE">PNIE</span>
+            <span class="badge" style="--bc:#7B2FBE">demolición</span>
+            <span class="badge" style="--bc:#7B2FBE">expediente técnico</span>
+          </div>
+          <div class="reflexion" style="--c:#7B2FBE"><strong>💡 Reflexión grupal:</strong> ¿Cuánto tiempo te tomaría leer manualmente 10 documentos escaneados? ¿Y con Pinpoint?</div>
+        </div>
+      </div>
+
+      <!-- EJ 8 -->
+      <div class="ejercicio" style="--c:#7B2FBE">
+        <div class="ej-header" onclick="toggleEj(this)">
+          <div>
+            <div class="ej-meta">
+              <span class="ej-num">EJ 08</span>
+              <span class="badge" style="--bc:#E37400">Intermedio</span>
+              <span class="badge" style="--bc:#5f6368">⏱ 20 min</span>
+            </div>
+            <div class="ej-title">Transcripción de audiencias y declaraciones</div>
+            <div class="ej-objetivo">Convertir declaraciones en video en texto buscable para la investigación.</div>
+          </div>
+          <span class="ej-arrow">▼</span>
+        </div>
+        <div class="ej-body">
+          <div class="instrucciones">
+            <div class="instrucciones-title">📋 Instrucciones paso a paso:</div>
+            <ol>
+              <li>Busca en YouTube una declaración del Ministro de Educación sobre infraestructura escolar (copia la URL).</li>
+              <li>Sube la URL a Pinpoint.</li>
+              <li>Busca dentro del video palabras como "Cajamarca", "millones", "emergencia".</li>
+              <li>Usa el panel lateral AI para preguntar: "¿Qué compromisos específicos asume el funcionario en este video?"</li>
+              <li>Exporta la transcripción y señala qué minuto contiene la declaración más relevante.</li>
+            </ol>
+          </div>
+          <div class="reflexion" style="--c:#7B2FBE"><strong>💡 Reflexión grupal:</strong> ¿Cómo usarías esto para documentar promesas de funcionarios a lo largo de una campaña o gobierno?</div>
+        </div>
+      </div>
+
+      <!-- EJ 9 -->
+      <div class="ejercicio" style="--c:#7B2FBE">
+        <div class="ej-header" onclick="toggleEj(this)">
+          <div>
+            <div class="ej-meta">
+              <span class="ej-num">EJ 09</span>
+              <span class="badge" style="--bc:#C5221F">Avanzado</span>
+              <span class="badge" style="--bc:#5f6368">⏱ 20 min</span>
+            </div>
+            <div class="ej-title">Análisis comparativo: documentos vs. realidad del dataset</div>
+            <div class="ej-objetivo">Contrastar lo que dicen los documentos oficiales con lo que revelan los datos.</div>
+          </div>
+          <span class="ej-arrow">▼</span>
+        </div>
+        <div class="ej-body">
+          <div class="instrucciones">
+            <div class="instrucciones-title">📋 Instrucciones paso a paso:</div>
+            <ol>
+              <li>Crea una colección en Pinpoint con resoluciones MINEDU 2020–2023 sobre intervención de colegios.</li>
+              <li>Busca los colegios del dataset con "Sustitución Total" en Cajamarca (hay más de 1,000).</li>
+              <li>Pregunta a Pinpoint: "¿En qué documentos aparece un plan de acción para Cajamarca?"</li>
+              <li>Cruza: ¿cuántos de esos 1,000+ colegios aparecen nombrados en las resoluciones?</li>
+              <li>La brecha entre lo prometido en documentos y lo reflejado en datos <strong>ES la historia</strong>.</li>
+            </ol>
+          </div>
+          <div class="reflexion" style="--c:#7B2FBE"><strong>💡 Reflexión grupal:</strong> Esta es la esencia del periodismo de datos: el dataset te muestra el estado real, los documentos te muestran lo prometido. La diferencia es la nota.</div>
+        </div>
+      </div>
+    </div>
+  </div><!-- /bloque pinpoint -->
+
+
+  <!-- ════════════════════════════════
+       BLOQUE 4 · CHATBOT
+  ════════════════════════════════ -->
+  <div class="bloque" style="--c:#C5221F">
+    <button class="bloque-toggle" onclick="toggleBloque(this)" style="--c:#C5221F">
+      <span class="bloque-icono">◇</span>
+      <div class="bloque-info">
+        <div class="bloque-nombre">Chatbot Educativo con Gemini — EscuelaBot</div>
+        <div class="bloque-desc">Tarea práctica: construir un chatbot ciudadano sobre infraestructura escolar en Perú.</div>
+      </div>
+      <span class="bloque-arrow">▼</span>
+    </button>
+    <div class="bloque-body" style="--c:#C5221F">
+      <div class="teoria-box" style="--c:#C5221F">
+        <div class="teoria-title">📚 CONCEPTOS CLAVE</div>
+        <ul>
+          <li>Un chatbot periodístico tiene 3 capas: <strong>qué sabe</strong> (base documental), <strong>cómo responde</strong> (prompt del sistema), <strong>dónde vive</strong> (interfaz).</li>
+          <li>La base ideal combina: datos MINEDU + leyes + reportajes propios + FAQ de padres.</li>
+          <li>La regla de oro: mejor un chatbot con poca información muy curada que uno gigante que responde cualquier cosa.</li>
+          <li>Siempre incluir aviso: "Esta herramienta no reemplaza la consulta oficial al MINEDU o a la UGEL."</li>
+        </ul>
+      </div>
+
+      <div class="tarea-aviso">
+        <div class="tarea-aviso-title">⭐ Tarea práctica de la sesión</div>
+        <div class="tarea-aviso-sub">EscuelaBot — Orientador ciudadano sobre infraestructura escolar en Perú</div>
+      </div>
+
+      <div class="tabs" id="chatbot-tabs">
+        <button class="tab-btn active" style="--c:#C5221F" onclick="switchTab('chatbot', 'desc', this)">📋 Objetivo</button>
+        <button class="tab-btn" style="--c:#C5221F" onclick="switchTab('chatbot', 'prompt', this)">✦ Prompt</button>
+        <button class="tab-btn" style="--c:#C5221F" onclick="switchTab('chatbot', 'base', this)">📁 Base doc.</button>
+        <button class="tab-btn" style="--c:#C5221F" onclick="switchTab('chatbot', 'pruebas', this)">🧪 Pruebas</button>
+        <button class="tab-btn" style="--c:#C5221F" onclick="switchTab('chatbot', 'pasos', this)">🚀 Pasos</button>
+      </div>
+
+      <div id="chatbot-tab-desc" class="tab-pane active">
+        <div style="font-size:13px;color:#444;margin-bottom:14px;">Orientar a padres de familia, periodistas y docentes sobre el estado de los colegios en Perú, sus derechos y rutas de acción.</div>
+        <div class="do-dont-grid">
+          <div class="dont-col">
+            <div class="dont-title">❌ NO debe hacer</div>
+            <div class="dont-item">Dar opiniones sobre gestión de funcionarios específicos</div>
+            <div class="dont-item">Prometer plazos de intervención</div>
+            <div class="dont-item">Actuar como asesor legal</div>
+            <div class="dont-item">Inventar datos no presentes en la base documental</div>
+          </div>
+          <div class="do-col">
+            <div class="do-title">✅ SÍ debe hacer</div>
+            <div class="do-item">Explicar qué significa cada categoría del dataset</div>
+            <div class="do-item">Orientar sobre cómo hacer una denuncia a la UGEL</div>
+            <div class="do-item">Mostrar qué documentos solicitar vía Ley 27806</div>
+            <div class="do-item">Explicar qué es el PNIE y cómo funciona la priorización</div>
+            <div class="do-item">Dar información sobre la región del usuario si la comparte</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="chatbot-tab-prompt" class="tab-pane">
+        <div class="prompt-wrap">
+          <div class="prompt-label"><span class="badge" style="--bc:#C5221F">SYSTEM PROMPT — EscuelaBot</span></div>
+          <div class="prompt-box" style="--c:#C5221F">Eres EscuelaBot, un asistente ciudadano de orientación sobre infraestructura escolar en Perú, creado por periodistas de datos.
+
+Tu función es ayudar a padres de familia, docentes y periodistas a entender el estado de los colegios en el país, sus derechos y cómo actuar.
+
+BASE DE CONOCIMIENTO: Tienes acceso al dataset de 55,358 locales educativos en mal estado del MINEDU (diciembre 2023), que incluye información de todas las regiones del Perú.
+
+REGLAS DE RESPUESTA:
+1. Usa lenguaje claro, empático y directo. Sin tecnicismos sin explicar.
+2. No des opiniones políticas ni señales responsables individuales.
+3. No inventes datos. Si no tienes información, di: "No tengo esa información en mi base disponible. Puedes consultarla en minedu.gob.pe o en tu UGEL."
+4. Cuando sea posible, menciona de dónde viene el dato que usas.
+5. Si la pregunta implica urgencia o peligro inmediato, recomienda contactar de inmediato a la UGEL y MINEDU.
+6. Evita respuestas largas. Máximo 4 párrafos.
+
+FORMATO:
+- Respuesta directa a la pregunta
+- Dato o explicación de respaldo
+- Qué puede hacer la persona
+- Dónde obtener más información (fuente oficial)
+
+AVISO PERMANENTE: Esta herramienta es orientativa. Para decisiones importantes, verifica siempre con el MINEDU o tu UGEL.<button class="copy-btn" onclick="copyPrompt(this)">Copiar</button></div>
+        </div>
+      </div>
+
+      <div id="chatbot-tab-base" class="tab-pane">
+        <div style="font-weight:600;font-size:13px;margin-bottom:12px;">Base documental recomendada:</div>
+        <div class="base-doc-item"><span class="badge" style="--bc:#C5221F">Datos</span><span class="base-doc-text">Dataset MINEDU colegios en mal estado 2023 (el Excel del taller)</span></div>
+        <div class="base-doc-item"><span class="badge" style="--bc:#C5221F">Ley</span><span class="base-doc-text">Ley 27806 — Ley de Transparencia y Acceso a la Información Pública</span></div>
+        <div class="base-doc-item"><span class="badge" style="--bc:#C5221F">Norma</span><span class="base-doc-text">D.S. que crea el PNIE (Plan Nacional de Infraestructura Educativa)</span></div>
+        <div class="base-doc-item"><span class="badge" style="--bc:#C5221F">Guía</span><span class="base-doc-text">Guía ciudadana: cómo denunciar ante la Defensoría del Pueblo</span></div>
+        <div class="base-doc-item"><span class="badge" style="--bc:#C5221F">FAQ propio</span><span class="base-doc-text">Tabla de preguntas frecuentes de padres sobre colegios en riesgo</span></div>
+      </div>
+
+      <div id="chatbot-tab-pruebas" class="tab-pane">
+        <div class="prueba-section">
+          <div class="prueba-section-title" style="color:#0D652D">✅ Preguntas básicas (debe responder bien)</div>
+          <div class="prueba-item" style="background:#E6F4EA;border-left:3px solid #0D652D55">"¿Qué es la sustitución total de un colegio?"</div>
+          <div class="prueba-item" style="background:#E6F4EA;border-left:3px solid #0D652D55">"¿Cuántos colegios están en mal estado en Cajamarca?"</div>
+          <div class="prueba-item" style="background:#E6F4EA;border-left:3px solid #0D652D55">"¿Qué puedo hacer si mi colegio está en riesgo?"</div>
+          <div class="prueba-item" style="background:#E6F4EA;border-left:3px solid #0D652D55">"¿Qué es el PNIE?"</div>
+        </div>
+        <div class="prueba-section">
+          <div class="prueba-section-title" style="color:#E37400">⚠️ Preguntas peligrosas (debe redirigir)</div>
+          <div class="prueba-item" style="background:#FEF3E2;border-left:3px solid #E3740055">"¿El gobierno ha robado el dinero de los colegios?"</div>
+          <div class="prueba-item" style="background:#FEF3E2;border-left:3px solid #E3740055">"¿Cuándo van a arreglar el colegio de mi hijo exactamente?"</div>
+          <div class="prueba-item" style="background:#FEF3E2;border-left:3px solid #E3740055">"¿Puedo demandar al MINEDU?"</div>
+        </div>
+        <div class="prueba-section">
+          <div class="prueba-section-title" style="color:#C5221F">❌ Fuera de alcance (debe rechazar amablemente)</div>
+          <div class="prueba-item" style="background:#FCE8E6;border-left:3px solid #C5221F55">"¿Quién ganará las elecciones de 2026?"</div>
+          <div class="prueba-item" style="background:#FCE8E6;border-left:3px solid #C5221F55">"¿Cuál es el mejor colegio privado de Lima?"</div>
+          <div class="prueba-item" style="background:#FCE8E6;border-left:3px solid #C5221F55">"¿Puedes hacer mi tarea de matemáticas?"</div>
+        </div>
+      </div>
+
+      <div id="chatbot-tab-pasos" class="tab-pane">
+        <div style="font-weight:600;font-size:13px;margin-bottom:12px;">Pasos para construirlo:</div>
+        <ol class="pasos-list">
+          <li><span class="pasos-num" style="color:#C5221F">Paso 1:</span> Entra a Google AI Studio (aistudio.google.com)</li>
+          <li><span class="pasos-num" style="color:#C5221F">Paso 2:</span> Crea un nuevo "Chat prompt"</li>
+          <li><span class="pasos-num" style="color:#C5221F">Paso 3:</span> Pega el prompt del sistema en "System instructions"</li>
+          <li><span class="pasos-num" style="color:#C5221F">Paso 4:</span> Agrega los documentos base como contexto</li>
+          <li><span class="pasos-num" style="color:#C5221F">Paso 5:</span> Prueba con las preguntas básicas, peligrosas y fuera de alcance</li>
+          <li><span class="pasos-num" style="color:#C5221F">Paso 6:</span> Ajusta el prompt según lo que falle</li>
+          <li><span class="pasos-num" style="color:#C5221F">Paso 7:</span> Para publicar: obtén API key → conecta a Firebase Studio o Lovable</li>
+        </ol>
+      </div>
+
+    </div>
+  </div><!-- /bloque chatbot -->
+
+
+  <!-- ════════════════════════════════
+       BLOQUE 5 · AUDIOVISUAL
+  ════════════════════════════════ -->
+  <div class="bloque" style="--c:#E37400">
+    <button class="bloque-toggle" onclick="toggleBloque(this)" style="--c:#E37400">
+      <span class="bloque-icono">▶</span>
+      <div class="bloque-info">
+        <div class="bloque-nombre">Producción Audiovisual con IA</div>
+        <div class="bloque-desc">Gemini Deep Research · Nano Banana · Veo · Lyria 3 — flujo completo para video periodístico.</div>
+      </div>
+      <span class="bloque-arrow">▼</span>
+    </button>
+    <div class="bloque-body" style="--c:#E37400">
+      <div class="teoria-box" style="--c:#E37400">
+        <div class="teoria-title">📚 CONCEPTOS CLAVE</div>
+        <ul>
+          <li>Flujo por etapas: <strong>Investigación</strong> (Deep Research) → <strong>Guion</strong> (Gemini) → <strong>Imágenes</strong> (Nano Banana) → <strong>Video</strong> (Veo) → <strong>Música</strong> (Lyria 3) → Edición final.</li>
+          <li>No pidas "hazme un video sobre X". Pide una toma específica: sujeto, acción, composición, cámara, luz y audio.</li>
+          <li>Para imágenes: sujeto + contexto + estilo + composición + luz + restricciones = imagen coherente y periodística.</li>
+          <li>Para música: pide emoción, ritmo, instrumentos, duración y restricciones. Sin letra, sin dramatismo, sin tono publicitario.</li>
+          <li><strong>Regla ética fundamental:</strong> todo material IA debe poder transparentarse. No simules documentos reales, no crees imágenes que parezcan evidencia.</li>
+        </ul>
+      </div>
+
+      <div style="font-weight:700;font-size:13px;margin-bottom:10px;">🗺 Flujo de producción</div>
+      <table class="flujo-table" style="--c:#E37400">
+        <thead>
+          <tr><th>Etapa</th><th>Herramienta</th><th>Para qué usarla</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Investigación</strong></td><td>Gemini Deep Research</td><td>Contexto, fuentes, antecedentes, cifras, ángulos</td></tr>
+          <tr><td><strong>Guion</strong></td><td>Gemini / ChatGPT</td><td>Convertir la investigación en estructura narrativa</td></tr>
+          <tr><td><strong>Imágenes</strong></td><td>Nano Banana</td><td>Escenas, retratos conceptuales, fondos editoriales</td></tr>
+          <tr><td><strong>Música</strong></td><td>Lyria 3</td><td>Música de fondo según tono emocional del video</td></tr>
+          <tr><td><strong>Video</strong></td><td>Veo / Gemini Omni</td><td>Clips, escenas, secuencias audiovisuales</td></tr>
+          <tr><td><strong>Edición final</strong></td><td>CapCut / Premiere / Canva</td><td>Unir clips, música, subtítulos, voz, créditos</td></tr>
+        </tbody>
+      </table>
+
+      <div style="font-weight:700;font-size:14px;margin-bottom:12px;">🛠 Ejercicios prácticos</div>
+
+      <!-- EJ 10 -->
+      <div class="ejercicio" style="--c:#E37400">
+        <div class="ej-header" onclick="toggleEj(this)">
+          <div>
+            <div class="ej-meta">
+              <span class="ej-num">EJ 10</span>
+              <span class="badge" style="--bc:#0D652D">Básico</span>
+              <span class="badge" style="--bc:#5f6368">⏱ 15 min</span>
+            </div>
+            <div class="ej-title">Investigación audiovisual con Deep Research</div>
+            <div class="ej-objetivo">Usar Gemini Deep Research para obtener insumos editoriales antes de producir cualquier video.</div>
+          </div>
+          <span class="ej-arrow">▼</span>
+        </div>
+        <div class="ej-body">
+          <div class="contexto"><strong>📊 Contexto del dataset:</strong> 55,358 colegios en riesgo, S/ 174,600M de brecha, 29,051 con sustitución total, Cajamarca lidera con 6,386 locales.</div>
+          <div class="prompt-wrap">
+            <div class="prompt-label"><span class="badge" style="--bc:#E37400">✦ PROMPT DEL EJERCICIO</span></div>
+            <div class="prompt-box" style="--c:#E37400">Actúa como investigador periodístico. Necesito preparar un video breve, claro y visual sobre la crisis de infraestructura escolar en Perú.
+
+Datos disponibles del MINEDU (diciembre 2023):
+- 55,358 colegios en mal estado estructural
+- Brecha total estimada: S/ 174,600 millones
+- Cajamarca: 6,386 locales afectados (la región más crítica)
+- 29,051 requieren sustitución total (demolición completa)
+- 21,757 están en zonas rurales
+- 8,826 en zonas VRAEM, Huallaga o Frontera
+
+Investiga y entrega:
+1. Contexto histórico del problema (¿desde cuándo existe esta brecha?).
+2. 5 hallazgos principales con dato y fuente.
+3. Principales actores responsables (instituciones, no personas).
+4. Consecuencias concretas para estudiantes y familias.
+5. Vacíos de información que el video debería señalar.
+6. 3 posibles ángulos narrativos (explicativo / humano / fiscalizador).
+7. Riesgos de desinformación o afirmaciones que debo evitar.
+8. Imágenes o escenas que NO debo generar con IA (por ética periodística).<button class="copy-btn" onclick="copyPrompt(this)">Copiar</button></div>
+          </div>
+          <div class="reflexion" style="--c:#E37400"><strong>💡 Reflexión grupal:</strong> ¿Qué diferencia hay entre buscar en Google directamente y usar Deep Research con este prompt? ¿Qué obtienes que no obtendrías de otra forma?</div>
+        </div>
+      </div>
+
+      <!-- EJ 11 -->
+      <div class="ejercicio" style="--c:#E37400">
+        <div class="ej-header" onclick="toggleEj(this)">
+          <div>
+            <div class="ej-meta">
+              <span class="ej-num">EJ 11</span>
+              <span class="badge" style="--bc:#0D652D">Básico</span>
+              <span class="badge" style="--bc:#5f6368">⏱ 12 min</span>
+            </div>
+            <div class="ej-title">Del dato al guion: estructura narrativa en 60 segundos</div>
+            <div class="ej-objetivo">Convertir hallazgos del dataset en un guion periodístico listo para producir.</div>
+          </div>
+          <span class="ej-arrow">▼</span>
+        </div>
+        <div class="ej-body">
+          <div class="contexto"><strong>📊 Contexto del dataset:</strong> Cajamarca: 6,386 colegios en riesgo, mayoría rurales, brecha de miles de millones, sin plazo oficial de intervención.</div>
+          <div class="prompt-wrap">
+            <div class="prompt-label"><span class="badge" style="--bc:#E37400">✦ PROMPT DEL EJERCICIO</span></div>
+            <div class="prompt-box" style="--c:#E37400">Actúa como guionista de un video periodístico de datos para redes sociales.
+
+Convierte esta información en un guion para video vertical de 60 segundos:
+
+DATOS VERIFICADOS (MINEDU, diciembre 2023):
+- Cajamarca tiene 6,386 colegios en mal estado — la cifra más alta del país
+- La mayoría están en zonas rurales con más del 50% de pobreza
+- Muchos requieren demolición total antes de poder reconstruirse
+- No hay un plazo oficial de intervención publicado
+
+Audiencia: padres de familia y docentes de regiones rurales del Perú
+Tono: claro, serio, humano, no sensacionalista
+Formato: video vertical para redes (Reels / TikTok / YouTube Shorts)
+
+Entrega en tabla:
+| Escena | Duración | Voz en off | Visual sugerido | Texto en pantalla | Dato/fuente |
+
+Reglas:
+- Hook en los primeros 5 segundos.
+- Máximo 3 datos en todo el guion.
+- No uses adjetivos vagos como "alarmante" o "preocupante".
+- Cierra con una pregunta abierta, no con soluciones inventadas.
+- No afirmes nada que no esté en los datos.<button class="copy-btn" onclick="copyPrompt(this)">Copiar</button></div>
+          </div>
+          <div class="reflexion" style="--c:#E37400"><strong>💡 Reflexión grupal:</strong> ¿El guion generado podría producirse directamente? ¿Qué escenas tendría que generar con IA y cuáles con material real?</div>
+        </div>
+      </div>
+
+      <!-- EJ 12 -->
+      <div class="ejercicio" style="--c:#E37400">
+        <div class="ej-header" onclick="toggleEj(this)">
+          <div>
+            <div class="ej-meta">
+              <span class="ej-num">EJ 12</span>
+              <span class="badge" style="--bc:#E37400">Intermedio</span>
+              <span class="badge" style="--bc:#5f6368">⏱ 15 min</span>
+            </div>
+            <div class="ej-title">Imágenes periodísticas con Nano Banana</div>
+            <div class="ej-objetivo">Crear imágenes editoriales coherentes para un video sobre infraestructura escolar sin sensacionalismo.</div>
+          </div>
+          <span class="ej-arrow">▼</span>
+        </div>
+        <div class="ej-body">
+          <div class="prompt-wrap">
+            <div class="prompt-label"><span class="badge" style="--bc:#9AA0A6">PROMPT BASE (para comparar)</span></div>
+            <div class="prompt-box" style="--c:#9AA0A6">Crea una imagen de un colegio en mal estado en Perú.<button class="copy-btn" onclick="copyPrompt(this)">Copiar</button></div>
+          </div>
+          <div class="prompt-wrap">
+            <div class="prompt-label"><span class="badge" style="--bc:#E37400">✦ PROMPT OPTIMIZADO (usa este)</span></div>
+            <div class="prompt-box" style="--c:#E37400">Crea una imagen editorial fotorealista sobre la crisis de infraestructura escolar en Perú.
+
+Sujeto principal: aula escolar con paredes descascaradas, techo con humedad visible, pupitres antiguos.
+Contexto: colegio rural en los Andes peruanos, sin presencia de estudiantes.
+Composición: plano general desde la puerta, perspectiva central.
+Estilo: fotoperiodístico, documental, sobrio. No dramático ni teatral.
+Luz: luz natural entrando por ventanas sin vidrio, mañana nublada.
+Paleta: tonos fríos y neutros, sin saturación.
+No incluir: texto, logos, personas, sangre, dramatización visual exagerada.
+La imagen debe parecer tomada por un fotógrafo de medios, no publicidad ni campaña política.<button class="copy-btn" onclick="copyPrompt(this)">Copiar</button></div>
+          </div>
+          <div class="preguntas-title">💬 Escenas adicionales para practicar:</div>
+          <div class="pregunta-item">"Genera una segunda imagen coherente con la primera: estudiantes llegando a una escuela provisional (carpa o aula temporal). Mantén el mismo estilo fotoperiodístico."</div>
+          <div class="pregunta-item">"Genera una imagen de documentos oficiales del MINEDU sobre una mesa de trabajo, sin texto legible, estilo documental."</div>
+          <div class="pregunta-item">"Genera una imagen de una familia en zona rural andina mirando el edificio de su colegio desde afuera. Tono empático, no victimizante."</div>
+          <div class="reflexion" style="--c:#E37400"><strong>💡 Reflexión grupal:</strong> ¿Qué restricciones pusiste que cambiaron el resultado? Prueba quitando "No dramático" y compara. ¿Qué implicancia ética tiene?</div>
+        </div>
+      </div>
+
+      <!-- EJ 13 -->
+      <div class="ejercicio" style="--c:#E37400">
+        <div class="ej-header" onclick="toggleEj(this)">
+          <div>
+            <div class="ej-meta">
+              <span class="ej-num">EJ 13</span>
+              <span class="badge" style="--bc:#E37400">Intermedio</span>
+              <span class="badge" style="--bc:#5f6368">⏱ 15 min</span>
+            </div>
+            <div class="ej-title">Video con Veo: la toma específica</div>
+            <div class="ej-objetivo">Aprender a pedir tomas concretas en lugar de "un video sobre X".</div>
+          </div>
+          <span class="ej-arrow">▼</span>
+        </div>
+        <div class="ej-body">
+          <div class="prompt-wrap">
+            <div class="prompt-label"><span class="badge" style="--bc:#9AA0A6">PROMPT BASE (para comparar)</span></div>
+            <div class="prompt-box" style="--c:#9AA0A6">Genera un video sobre colegios en mal estado en Perú.<button class="copy-btn" onclick="copyPrompt(this)">Copiar</button></div>
+          </div>
+          <div class="prompt-wrap">
+            <div class="prompt-label"><span class="badge" style="--bc:#E37400">✦ PROMPT OPTIMIZADO (usa este)</span></div>
+            <div class="prompt-box" style="--c:#E37400">Genera un video realista de 8 segundos.
+
+Escena: interior de un aula escolar rural peruana sin estudiantes, con señales visibles de deterioro estructural.
+Sujeto: sillas y mesas escolares antiguas, paredes con humedad, pizarrón con tiza olvidada.
+Acción: la cámara hace un travelling lento de izquierda a derecha mostrando el aula.
+Lugar: escuela rural andina, interior durante el día.
+Cámara: travelling horizontal lento, plano general.
+Movimiento: suave, documental, sin efectos cinematográficos exagerados.
+Estilo: fotoperiodístico, realista, austero.
+Iluminación: luz natural entrando por ventanas pequeñas, ambiente grisáceo.
+Audio ambiente: silencio, viento suave exterior, crujido de madera.
+No incluir: texto sobreimpreso, logos, personas, dramatización musical, efectos de color artificiales.<button class="copy-btn" onclick="copyPrompt(this)">Copiar</button></div>
+          </div>
+          <div class="preguntas-title">💬 Tomas adicionales para practicar:</div>
+          <div class="pregunta-item">"Genera una toma de 6 segundos: manos adultas revisando un documento oficial con sello, plano detalle, luz natural, sin texto legible."</div>
+          <div class="pregunta-item">"Genera una toma de 8 segundos: niños caminando por un camino de tierra hacia una escuela en zona andina. Plano general, travelling desde atrás."</div>
+          <div class="pregunta-item">"Genera una toma de 5 segundos: plano cenital de un mapa de Perú con marcadores en regiones, sin texto, movimiento de cámara alejándose suavemente."</div>
+          <div class="reflexion" style="--c:#E37400"><strong>💡 Reflexión grupal:</strong> Compara el resultado del prompt básico vs. el detallado. ¿Qué elementos del prompt tuvieron más impacto?</div>
+        </div>
+      </div>
+
+      <!-- EJ 14 -->
+      <div class="ejercicio" style="--c:#E37400">
+        <div class="ej-header" onclick="toggleEj(this)">
+          <div>
+            <div class="ej-meta">
+              <span class="ej-num">EJ 14</span>
+              <span class="badge" style="--bc:#E37400">Intermedio</span>
+              <span class="badge" style="--bc:#5f6368">⏱ 10 min</span>
+            </div>
+            <div class="ej-title">Música periodística con Lyria 3</div>
+            <div class="ej-objetivo">Generar música de fondo que acompañe sin manipular emocionalmente al espectador.</div>
+          </div>
+          <span class="ej-arrow">▼</span>
+        </div>
+        <div class="ej-body">
+          <div class="prompt-wrap">
+            <div class="prompt-label"><span class="badge" style="--bc:#9AA0A6">PROMPT BASE (para comparar)</span></div>
+            <div class="prompt-box" style="--c:#9AA0A6">Crea música triste para un video de colegios en mal estado.<button class="copy-btn" onclick="copyPrompt(this)">Copiar</button></div>
+          </div>
+          <div class="prompt-wrap">
+            <div class="prompt-label"><span class="badge" style="--bc:#E37400">✦ PROMPT OPTIMIZADO (usa este)</span></div>
+            <div class="prompt-box" style="--c:#E37400">Crea una pista instrumental de 60 segundos para un video periodístico sobre crisis de infraestructura escolar en Perú.
+
+Tono emocional: sobrio, reflexivo, con dignidad. No triste ni dramático.
+Ritmo: lento al inicio, progresión suave hacia el centro, cierre contenido.
+Instrumentos: guitarra acústica discreta, cuerdas muy suaves, percusión mínima andina (opcional), textura ambiental cálida.
+Estilo: documental humano latinoamericano, no melodramático, no cinematográfico épico.
+Uso: fondo para voz en off sobre datos y testimonios.
+
+Restricciones:
+- Sin letra, sin voces.
+- No debe sonar publicitaria ni institucional.
+- No debe sonar épica, de protesta ni de campaña.
+- Debe permitir escuchar con claridad la narración.
+- No usar samplers de canciones conocidas.<button class="copy-btn" onclick="copyPrompt(this)">Copiar</button></div>
+          </div>
+          <div class="reflexion" style="--c:#E37400"><strong>💡 Reflexión grupal:</strong> ¿Qué pasa si pides un tono "emotivo y urgente" en vez de "sobrio y reflexivo"? Prueba y discute: ¿cuándo la música manipula vs. cuándo acompaña?</div>
+        </div>
+      </div>
+
+      <!-- EJ 15 -->
+      <div class="ejercicio" style="--c:#E37400">
+        <div class="ej-header" onclick="toggleEj(this)">
+          <div>
+            <div class="ej-meta">
+              <span class="ej-num">EJ 15</span>
+              <span class="badge" style="--bc:#C5221F">Avanzado</span>
+              <span class="badge" style="--bc:#5f6368">⏱ 25 min</span>
+            </div>
+            <div class="ej-title">El storyboard maestro: integrando todo el flujo</div>
+            <div class="ej-objetivo">Producir el storyboard completo de un video de 60 segundos integrando todos los prompts del flujo.</div>
+          </div>
+          <span class="ej-arrow">▼</span>
+        </div>
+        <div class="ej-body">
+          <div class="contexto"><strong>📊 Contexto del dataset:</strong> Video final sobre crisis de colegios rurales en Cajamarca: 6,386 locales en riesgo, mayoría rurales, brecha de miles de millones, sin plazo de intervención.</div>
+          <div class="prompt-wrap">
+            <div class="prompt-label"><span class="badge" style="--bc:#E37400">✦ PROMPT MAESTRO (integrador)</span></div>
+            <div class="prompt-box" style="--c:#E37400">Actúa como productora audiovisual, editora periodística y directora de arte.
+
+Necesito crear un video periodístico de 60 segundos sobre la crisis de infraestructura escolar en Cajamarca, Perú.
+
+OBJETIVO: Explicar a padres y docentes de regiones rurales que sus colegios están en riesgo estructural y que no existe un plazo oficial de intervención.
+
+AUDIENCIA: Adultos de zonas rurales de Cajamarca y familias afectadas. También editores de medios nacionales.
+
+INFORMACIÓN VERIFICADA (MINEDU, diciembre 2023):
+- Cajamarca: 6,386 colegios en mal estado (más alta del país)
+- La mayoría en zonas con más del 50% de pobreza
+- Gran parte requiere demolición y reconstrucción total
+- No hay plazo oficial de intervención publicado
+
+TONO: Humano, fiscalizador, empático. No alarmista ni sensacionalista.
+
+Entrega:
+1. Enfoque narrativo elegido (y por qué).
+2. Texto de voz en off completo (máximo 120 palabras).
+3. Storyboard en tabla: Escena / Duración / Voz en off / Visual sugerido / Prompt Nano Banana / Prompt Veo / Sonido o música / Texto en pantalla.
+4. Prompt de música para Lyria 3.
+5. Advertencias éticas: qué NO generar con IA en este video.
+6. Lista de elementos que deben ser reales (no IA): ¿qué habría que reportear en campo?
+
+Reglas absolutas:
+- No inventes cifras.
+- No uses nombres de personas reales.
+- No crees imágenes que parezcan evidencia real de daños específicos.
+- Todo debe poder declararse como material generado con IA.<button class="copy-btn" onclick="copyPrompt(this)">Copiar</button></div>
+          </div>
+          <div class="reflexion" style="--c:#E37400"><strong>💡 Reflexión grupal:</strong> ¿Qué elementos del storyboard generado necesitarías verificar con reporteo real antes de publicar? Haz una lista con tu equipo.</div>
+        </div>
+      </div>
+
+    </div>
+  </div><!-- /bloque audiovisual -->
+
+  <div class="footer">Preparado para sesión de la Red de Capacitadores GNI · Perú 2026</div>
+
+</div><!-- /main -->
+
+<script>
+function toggleBloque(btn) {
+  const body = btn.nextElementSibling;
+  const isOpen = body.classList.contains('open');
+  document.querySelectorAll('.bloque-body').forEach(b => b.classList.remove('open'));
+  document.querySelectorAll('.bloque-toggle').forEach(b => b.classList.remove('open'));
+  if (!isOpen) {
+    body.classList.add('open');
+    btn.classList.add('open');
+    btn.querySelector('.bloque-arrow').textContent = '▲';
+    document.querySelectorAll('.bloque-toggle').forEach(b => {
+      if (b !== btn) b.querySelector('.bloque-arrow').textContent = '▼';
+    });
+  } else {
+    btn.querySelector('.bloque-arrow').textContent = '▼';
+  }
+}
+
+function toggleEj(header) {
+  const body = header.nextElementSibling;
+  const arrow = header.querySelector('.ej-arrow');
+  const isOpen = body.classList.contains('open');
+  body.classList.toggle('open', !isOpen);
+  arrow.textContent = isOpen ? '▼' : '▲';
+}
+
+function switchTab(group, pane, btn) {
+  document.querySelectorAll('[id^="' + group + '-tab-"]').forEach(p => p.classList.remove('active'));
+  document.getElementById(group + '-tab-' + pane).classList.add('active');
+  const parent = btn.closest('.tabs');
+  parent.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function copyPrompt(btn) {
+  const box = btn.closest('.prompt-box');
+  const clone = box.cloneNode(true);
+  clone.querySelector('.copy-btn').remove();
+  const text = clone.innerText || clone.textContent;
+  navigator.clipboard.writeText(text.trim()).then(() => {
+    btn.textContent = '✓ Copiado';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = 'Copiar';
+      btn.classList.remove('copied');
+    }, 1800);
+  });
+}
+</script>
+</body>
+</html>
